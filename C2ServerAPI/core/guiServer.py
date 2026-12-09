@@ -91,7 +91,6 @@ class Chivalry:
         self.getFocus(hwnd)
 
         try:
-            import win32gui
             for _ in range(40):
                 if win32gui.GetForegroundWindow() == hwnd:
                     break

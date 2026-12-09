@@ -1,19 +1,21 @@
 [tool.poetry]
 name = "AdminDashBoard"
 version = "5.6.1"
-description = "A dashboard to simplify adminstrative tasks on a Chivalry 2 server."
+description = "A dashboard to simplify administrative tasks on a Chivalry 2 server."
 authors = ["OVA"]
 readme = "README.md"
 
 [tool.poetry.dependencies]
-python = ">=3.8,<3.13"
+python = ">=3.8,<3.16"
 PyQt5 = "*"
 pyperclip = "*"
 pywin32 = "*"
-"discord.py" = "*"
+discord.py = "*"
+gspread = "*"
+cryptography = "*"
 
 [tool.poetry.group.dev.dependencies]
-pyinstaller = "^5.13.0"
+pyinstaller = "^6.22.3"
 pyinstaller-versionfile = "^2.1.1"
 pip-licenses = "^4.3.2"
 

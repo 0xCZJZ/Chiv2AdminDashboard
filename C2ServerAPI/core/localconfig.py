@@ -19,10 +19,52 @@ import json
 import os
 import shutil
 import threading
+import sys
 
-CONFIG_PATH = "localconfig"
-LEGACY_BACKUP_PATH = "localconfig.legacy.bak"
-CORRUPT_BACKUP_PATH = "localconfig.corrupt.bak"
+# Keep user settings outside the installation directory. The updater replaces the
+# application EXE, while this directory survives application updates.
+APPDATA_DIRNAME = "Chiv2AdminDashboard"
+
+
+def _get_config_path() -> str:
+    if getattr(sys, "frozen", False):
+        base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
+        config_dir = os.path.join(base, APPDATA_DIRNAME)
+        os.makedirs(config_dir, exist_ok=True)
+        target = os.path.join(config_dir, "localconfig")
+
+        # One-time migration from the old relative-path location. Older builds wrote
+        # localconfig into the current working directory (often the EXE directory).
+        if not os.path.exists(target):
+            exe_dir = os.path.dirname(os.path.abspath(sys.executable))
+            candidates = [
+                os.path.abspath("localconfig"),
+                os.path.join(exe_dir, "localconfig"),
+                os.path.join(os.path.dirname(exe_dir), "localconfig"),
+            ]
+            seen = set()
+            for candidate in candidates:
+                candidate = os.path.abspath(candidate)
+                if candidate in seen or candidate == os.path.abspath(target):
+                    continue
+                seen.add(candidate)
+                if os.path.isfile(candidate):
+                    try:
+                        shutil.copy2(candidate, target)
+                        print(f"[CONFIG] Migrated settings from {candidate} to {target}")
+                        break
+                    except OSError as e:
+                        print(f"[CONFIG] Could not migrate settings from {candidate}: {e}")
+        return target
+
+    # In source/development mode, keep the config beside the project (not dependent
+    # on whichever directory happened to be the current working directory).
+    return os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir, "localconfig"))
+
+
+CONFIG_PATH = _get_config_path()
+LEGACY_BACKUP_PATH = CONFIG_PATH + ".legacy.bak"
+CORRUPT_BACKUP_PATH = CONFIG_PATH + ".corrupt.bak"
 
 PRESET_COUNT = 10
 ADMIN_PRESET_COUNT = 3
@@ -65,7 +107,9 @@ LEGACY_LINE_KEYS = (
     'random_pick_weapons',                                  # 29
     'random_pick_players',                                  # 30
     'random_pick_filters',                                  # 31
-    'first_time_guide_shown',                               # 32
+    'first_time_guide_shown', 
+    'key_google_sheet',
+    'path_to_google_service_account'
 )
 
 # Every known setting, in the order they're written to disk. Unknown keys found in the
@@ -113,6 +157,8 @@ _LEGACY_VALIDATORS = {
     'random_pick_players':    _is_json,
     'random_pick_filters':    _is_json,
     'first_time_guide_shown': lambda v: v in ('pending', 'true'),
+    'key_google_sheet':       lambda v: isinstance(v, str),
+    'path_to_google_service_account': lambda v: isinstance(v, str),
 }
 
 

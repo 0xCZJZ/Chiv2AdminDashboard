@@ -16,7 +16,7 @@ from typing import Callable, Optional
 # Normal mode checks GitHub releases at startup. Updater mode runs as a separate
 # exe copy so it can overwrite the original.
 
-GITHUB_REPO = "Lionkjgame1219/Chiv2AdminDashboard"
+GITHUB_REPO = "0xCZJZ/Chiv2AdminDashboard"
 GITHUB_RELEASES_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases?per_page=10"
 APPDATA_DIRNAME = "Chiv2AdminDashboard"
 

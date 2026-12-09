@@ -1,7 +1,6 @@
 from time import sleep
 import sys
 import os
-
 from .guiServer import Chivalry
 
 class GameChivalry():
@@ -28,7 +27,7 @@ class GameChivalry():
     def unbanbyid(self, id):
         self.game.openConsole()
         self.game.consoleSend(f'unbanbyid {id}')
-        
+    
     def kickbyid(self, id, reason):
         self.game.openConsole()
         self.game.consoleSend(f'kickbyid {id} "{reason}"')
